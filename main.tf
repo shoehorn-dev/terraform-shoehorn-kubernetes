@@ -10,7 +10,7 @@
 locals {
   secret_name     = "${var.release_name}-credentials"
   agent_name      = coalesce(var.cluster_name, var.cluster_id, "default")
-  health_url      = "${var.health_check_protocol}://${var.domain}/healthz"
+  health_url      = "${var.health_check_protocol}://${var.domain}/api/v1/version"
   org_name        = coalesce(var.organization_name, var.domain)
   use_external_db = var.database_host != ""
   pg_host         = local.use_external_db ? var.database_host : "${var.release_name}-postgresql.${var.namespace}.svc.cluster.local"
@@ -188,9 +188,32 @@ locals {
 
     # Ingress
     ingressRoute = { enabled = var.ingress_type == "ingressRoute" }
+    # Chart 0.7.1 and earlier need both rules listed: they take the host only from
+    # ingress.hosts and add no /api/v1 rule, so "/" alone sends API calls to web.
     ingress = merge(
       { enabled = var.ingress_type == "ingress" },
-      var.ingress_class != "" ? { className = var.ingress_class } : {}
+      var.ingress_class != "" ? { className = var.ingress_class } : {},
+      var.ingress_type == "ingress" ? {
+        hosts = [{
+          host = var.domain
+          paths = [
+            {
+              path     = "/api/v1"
+              pathType = "Prefix"
+              backend  = { service = { name = "api", port = 8080 } }
+            },
+            {
+              path     = "/"
+              pathType = "Prefix"
+              backend  = { service = { name = "web", port = 4173 } }
+            },
+          ]
+        }]
+      } : {},
+      var.ingress_type == "ingress" && length(var.ingress_annotations) > 0 ? { annotations = var.ingress_annotations } : {},
+      var.ingress_type == "ingress" && var.ingress_tls_secret_name != "" ? {
+        tls = [{ hosts = [var.domain], secretName = var.ingress_tls_secret_name }]
+      } : {},
     )
     httpRoute = { enabled = var.ingress_type == "httpRoute" }
 
@@ -276,14 +299,29 @@ resource "helm_release" "shoehorn" {
 # 4. Health Gate
 # =============================================================================
 
+# Terraform reads this again when it plans a destroy. If the site is down or
+# its DNS is gone, set health_check_enabled = false for that run.
 data "http" "health" {
-  url      = local.health_url
-  insecure = true
+  count = var.health_check_enabled ? 1 : 0
+
+  url                = local.health_url
+  insecure           = true
+  request_timeout_ms = 10000
 
   retry {
     attempts     = var.health_check_attempts
     min_delay_ms = 3000
     max_delay_ms = 10000
+  }
+
+  # The web pod answers unknown paths with the app's HTML. A 200 with HTML here
+  # means /api/v1 is routed to web. Other answers pass: the gate retries only on
+  # connection errors and 5xx, and an ingress still syncing can answer 404 once.
+  lifecycle {
+    postcondition {
+      condition     = !(self.status_code == 200 && strcontains(lower(lookup(self.response_headers, "Content-Type", "")), "html"))
+      error_message = "${local.health_url} answered with the web app's HTML, so /api/v1 isn't routed to the API service. Fix the ingress route and apply again."
+    }
   }
 
   depends_on = [helm_release.shoehorn]
@@ -467,7 +505,7 @@ resource "shoehorn_k8s_agent" "cluster" {
   name       = local.agent_name
   cluster_id = var.cluster_id
 
-  depends_on = [data.http.health, kubernetes_job_v1.bootstrap_api_key]
+  depends_on = [helm_release.shoehorn, data.http.health, kubernetes_job_v1.bootstrap_api_key]
 }
 
 # =============================================================================
@@ -537,4 +575,13 @@ resource "helm_release" "k8s_agent" {
   )
 
   set = [for k, v in var.agent_helm_set : { name = k, value = v }]
+}
+
+# A warning, not an error: destroying an install whose site is down needs the
+# health check off, with or without the agent.
+check "agent_waits_for_the_site" {
+  assert {
+    condition     = var.health_check_enabled || !var.deploy_agent
+    error_message = "health_check_enabled is false with deploy_agent = true. On an install, the agent can try to register before the site answers and fail. Turn the health check off only to destroy."
+  }
 }

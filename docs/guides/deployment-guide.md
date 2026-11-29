@@ -516,6 +516,13 @@ module "shoehorn" {
 
 If you're shipping Shoehorn as part of a managed offering, this is the shape to copy: provision infrastructure, then drop the module on top in the same root config.
 
+## Removing an install
+
+`terraform destroy` removes the Helm releases, the Secret and the namespace. Two things to know before you run it:
+
+- **Terraform checks the site again while it plans the destroy.** If the site is down, or its DNS record is already gone, the check runs out of retries and the destroy stops. Run it with `-var health_check_enabled=false`. With `deploy_agent = true`, Terraform also asks Shoehorn about the agent, so first run `terraform state rm 'module.shoehorn.shoehorn_k8s_agent.cluster[0]'`, with your own module name.
+- **Your storage class decides what happens to the data volumes.** With a reclaim policy of `Retain` (the default on some managed Kubernetes services), deleting the namespace leaves the PostgreSQL, Meilisearch, Valkey and Redpanda volumes behind as `Released`, and your cloud provider keeps billing for them. List them with `kubectl get pv` and delete the ones you no longer need, or set their reclaim policy to `Delete` before the destroy.
+
 ## Module reference
 
 ### Required variables
@@ -533,9 +540,13 @@ If you're shipping Shoehorn as part of a managed offering, this is the shape to 
 | `auth_config` | map(string) | `{}` | Provider-specific auth config |
 | `admin_email` | string | `""` | Initial tenant admin email |
 | `database_host` | string | `""` | External DB host (empty = chart PostgreSQL) |
-| `enable_bootstrap` | bool | `false` | Enable bootstrap API key for single-apply |
+| `enable_bootstrap` | bool | `false` | Seed a bootstrap API key so the agent registers in the same apply. Only has an effect with `deploy_agent = true` |
 | `deploy_agent` | bool | `false` | Deploy K8s discovery agent |
 | `ingress_type` | string | `"ingressRoute"` | `ingressRoute` (Traefik), `ingress`, or `httpRoute` |
+| `ingress_class` | string | `""` | Ingress class, with `ingress_type = "ingress"` |
+| `ingress_annotations` | map(string) | `{}` | Ingress annotations, with `ingress_type = "ingress"`, e.g. `cert-manager.io/cluster-issuer` |
+| `ingress_tls_secret_name` | string | `""` | TLS Secret for `domain`, with `ingress_type = "ingress"` |
+| `health_check_enabled` | bool | `true` | Wait for the API's `/api/v1/version` after the install. Set `false` to destroy an install whose site is unreachable |
 | `replica_count` | number | `2` | Replicas per service |
 | `image_tag` | string | `null` | Pin image version |
 | `chart_path` | string | `""` | Local chart path (for development) |
