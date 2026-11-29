@@ -241,6 +241,18 @@ variable "ingress_class" {
   default     = ""
 }
 
+variable "ingress_annotations" {
+  description = "Annotations for the Ingress (only used when ingress_type = ingress), for example cert-manager.io/cluster-issuer."
+  type        = map(string)
+  default     = {}
+}
+
+variable "ingress_tls_secret_name" {
+  description = "Name of the TLS Secret for var.domain (only used when ingress_type = ingress). Empty leaves TLS to your ingress controller's default."
+  type        = string
+  default     = ""
+}
+
 variable "replica_count" {
   description = "Replica count for application services"
   type        = number
@@ -252,7 +264,7 @@ variable "replica_count" {
 # =============================================================================
 
 variable "enable_bootstrap" {
-  description = "Enable bootstrap API key seeding via K8s Job for single-apply agent deployment. The key is derived deterministically from JWT_SECRET — no key value is needed."
+  description = "Seed a bootstrap API key with a Kubernetes Job so the agent can register in the same apply. Only has an effect with deploy_agent = true. The key is derived from JWT_SECRET, so there is no key value to pass."
   type        = bool
   default     = false
 }
@@ -407,6 +419,12 @@ variable "health_check_protocol" {
   description = "Protocol for health check (https or http)"
   type        = string
   default     = "https"
+}
+
+variable "health_check_enabled" {
+  description = "Wait for the API's /api/v1/version to answer after the install. Terraform repeats the check when it plans a destroy, so set this to false to destroy an install whose site is down or whose DNS is gone. Leave it on for an install: with deploy_agent = true, the agent registers only after the site answers."
+  type        = bool
+  default     = true
 }
 
 variable "health_check_attempts" {
