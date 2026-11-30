@@ -184,7 +184,7 @@ module "shoehorn" {
 
 ### External managed database
 
-For production, use a managed PostgreSQL (RDS, Cloud SQL, UpCloud Managed DB, etc.):
+For production, use a managed PostgreSQL 18 or 19 (RDS, Cloud SQL, UpCloud Managed DB, etc.):
 
 ```hcl
 module "shoehorn" {
