@@ -59,12 +59,19 @@ module "shoehorn" {
 |---|---|---|---|
 | `agent_helm_values` | list(string) | `[]` | YAML strings appended to agent chart values after module-generated values |
 | `agent_helm_set` | map(string) | `{}` | Individual agent chart value overrides (highest priority) |
+| `agent_helm_enabled` | bool | `null` | Helm release discovery. `null` follows the installed agent chart |
+| `agent_connected_enabled` | bool | `null` | Connected resources (ServiceAccounts, RBAC, Services, ConfigMaps, Secret key names, PVCs). `null` follows the installed agent chart |
+
+Both features need `list` on Secrets, and in Kubernetes `list` returns Secret values to the agent, cluster-wide in the default scope. The agent sends only release summaries and key names. Agent charts up to 0.7.1 turn both off by default; later ones turn them on. Set both to `false` to remove the Secrets permission: an explicit value is always passed to the chart.
 
 ## MCP company login
 
-The chart turns MCP company login on by default, and the module leaves it on
-unless you set `mcp_oauth_enabled`. Set it to `false` to allow personal access
-tokens only. Tokens keep working either way.
+By default the module leaves MCP company login to the chart, which uses `auto`:
+company login is on when the platform can work out its audience and public MCP
+address, and otherwise it serves personal access tokens only, with a warning.
+Set `mcp_oauth_enabled = true` to make a missing audience or address a startup
+error, or `false` to allow personal access tokens only. Tokens keep working
+either way.
 
 Company login needs an OAuth application in your identity provider for MCP
 clients to sign in as. Until `mcp_oauth_client_id` is set, the MCP setup page
@@ -72,7 +79,7 @@ keeps offering personal access tokens.
 
 | Variable | Default | Sets |
 |----------|---------|------|
-| `mcp_oauth_enabled` | `null`, left to the chart (on) | `auth.mcp.enabled` |
+| `mcp_oauth_enabled` | `null`, left to the chart (`auto`) | `auth.mcp.enabled` |
 | `mcp_oauth_client_id` | `""` | `auth.mcp.clientId`, the OAuth application MCP clients sign in as |
 | `mcp_oauth_audience` | `""`, derived per provider | `auth.mcp.audience` |
 | `mcp_oauth_callback_port` | `8080` | `auth.mcp.callbackPort`; must match the redirect URI registered in your identity provider |
