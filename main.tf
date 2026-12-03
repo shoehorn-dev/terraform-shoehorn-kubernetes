@@ -550,18 +550,21 @@ resource "helm_release" "k8s_agent" {
             } : {},
           )
         } : {},
-        var.agent_helm_enabled ? {
-          helm = {
-            enabled   = true
-            namespace = var.agent_helm_namespace
-            interval  = var.agent_helm_interval
-          }
-        } : {},
-        var.agent_connected_enabled ? {
-          connected = {
-            enabled = true
-          }
-        } : {},
+        # null leaves the setting to the installed agent chart. An explicit
+        # value is always passed: false must reach a chart whose default is on,
+        # or the Secrets permission would stay.
+        var.agent_helm_enabled == null ? {} : {
+          helm = merge(
+            { enabled = var.agent_helm_enabled },
+            var.agent_helm_enabled ? {
+              namespace = var.agent_helm_namespace
+              interval  = var.agent_helm_interval
+            } : {},
+          )
+        },
+        var.agent_connected_enabled == null ? {} : {
+          connected = { enabled = var.agent_connected_enabled }
+        },
       )
     })],
     var.agent_helm_values,

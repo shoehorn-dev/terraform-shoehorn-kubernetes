@@ -133,18 +133,18 @@ variable "admin_email" {
 }
 
 # -----------------------------------------------------------------------------
-# MCP OAuth resource server (helm auth.mcp.*, mcp.resourceUrl). Off by
-# default — personal access tokens remain the primary /mcp auth path.
+# MCP OAuth resource server (helm auth.mcp.*, mcp.resourceUrl). The chart
+# default is auto; personal access tokens keep working in every mode.
 # -----------------------------------------------------------------------------
 
 variable "mcp_oauth_enabled" {
-  description = "MCP company login (helm auth.mcp.enabled). Null keeps the chart default (on); false allows personal access tokens only."
+  description = "MCP company login (helm auth.mcp.enabled). Null keeps the chart default, auto: on when the audience and public MCP URL can be worked out, otherwise personal access tokens only with a warning. true makes a missing audience or URL a startup error; false allows personal access tokens only."
   type        = bool
   default     = null
 }
 
 variable "mcp_oauth_audience" {
-  description = "Expected audience for MCP bearer tokens (helm auth.mcp.audience). Empty auto-derives a per-provider default: zitadel -> ZITADEL_PROJECT_ID, entra-id -> both api://<client-id> and the bare client id, okta's default authorization server -> api://default. Set explicitly for a dedicated Okta custom authorization server."
+  description = "Expected audience for MCP bearer tokens (helm auth.mcp.audience). Empty auto-derives a per-provider default: zitadel -> ZITADEL_PROJECT_ID, entra-id -> both api://<client-id> and the bare client id, okta's default authorization server -> api://default, keycloak -> the public MCP URL (add an Audience mapper in Keycloak that puts it in the token). Set explicitly for a dedicated Okta custom authorization server."
   type        = string
   default     = ""
 }
@@ -353,9 +353,9 @@ variable "argocd_token" {
 }
 
 variable "agent_helm_enabled" {
-  description = "Detect Helm releases in the cluster and report each release with the resources it manages. Grants the agent read (list) access to Secrets, which is where Helm stores release data. Off by default."
+  description = "Detect Helm releases in the cluster and report each release with the resources it manages. null follows the installed agent chart (off up to agent chart 0.7.1, on after). Needs list on Secrets, which returns Secret values to the agent, cluster-wide in the default scope; the agent sends only release summaries. Set false, together with agent_connected_enabled, to drop the Secrets permission."
   type        = bool
-  default     = false
+  default     = null
 }
 
 variable "agent_helm_namespace" {
@@ -371,9 +371,9 @@ variable "agent_helm_interval" {
 }
 
 variable "agent_connected_enabled" {
-  description = "Collect connected resources (ServiceAccounts + RBAC, Services, ConfigMaps, Secrets [values stripped], PVCs) to power rbac-risk / exposed signals. Grants the agent read on Secrets in scope. Default off."
+  description = "Collect connected resources (ServiceAccounts + RBAC, Services, ConfigMaps, Secrets, PVCs) to power rbac-risk / exposed signals. null follows the installed agent chart (off up to agent chart 0.7.1, on after). Needs list on Secrets, which returns Secret values to the agent, cluster-wide in the default scope; the agent sends only key names. Set false, together with agent_helm_enabled, to drop the Secrets permission."
   type        = bool
-  default     = false
+  default     = null
 }
 
 # =============================================================================
