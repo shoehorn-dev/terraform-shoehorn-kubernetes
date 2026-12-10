@@ -140,15 +140,8 @@ variable "argocd_namespace" {
 }
 
 variable "argocd_server_url" {
-  description = "Public ArgoCD server URL. Required for the Sync/Refresh buttons in the Shoehorn UI."
+  description = "Public ArgoCD server URL. Adds an \"open in Argo CD\" link in the Shoehorn UI."
   type        = string
-}
-
-variable "argocd_token" {
-  description = "ArgoCD API token. Generate with `argocd account generate-token --account shoehorn`. Empty disables Sync/Refresh; apps still display read-only."
-  type        = string
-  sensitive   = true
-  default     = ""
 }
 
 # =============================================================================

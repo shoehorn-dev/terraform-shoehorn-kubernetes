@@ -170,12 +170,11 @@ module "shoehorn" {
   cluster_id       = var.cluster_id
   cluster_name     = var.cluster_name
 
-  # ArgoCD GitOps integration on the agent. Token enables Sync/Refresh
-  # buttons in the Shoehorn UI; without it ArgoCD apps are read-only.
+  # ArgoCD drift detection on the agent. The server URL adds an
+  # "open in Argo CD" link in the Shoehorn UI.
   agent_gitops_tool = "argocd"
   argocd_namespace  = var.argocd_namespace
   argocd_server_url = var.argocd_server_url
-  argocd_token      = var.argocd_token
 
   helm_set = {
     # Public Docker Hub images. No pull secret needed.

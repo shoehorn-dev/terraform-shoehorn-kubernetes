@@ -31,7 +31,6 @@ github_forge_private_key_path = "./secrets/github-forge.pem"
 ## ArgoCD
 argocd_namespace  = "argocd"
 argocd_server_url = "https://argocd.acme.com"
-argocd_token      = "..."
 
 ## API key
 # Leave empty on first apply. After login, create a permanent key in the UI
