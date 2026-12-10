@@ -570,12 +570,9 @@ resource "helm_release" "k8s_agent" {
     var.agent_helm_values,
   )
 
-  set_sensitive = concat(
-    [{ name = "shoehorn.apiToken", value = shoehorn_k8s_agent.cluster[0].token }],
-    var.agent_gitops_tool == "argocd" && var.argocd_token != "" ? [
-      { name = "agent.gitops.argocd.token", value = var.argocd_token },
-    ] : [],
-  )
+  set_sensitive = [
+    { name = "shoehorn.apiToken", value = shoehorn_k8s_agent.cluster[0].token },
+  ]
 
   set = [for k, v in var.agent_helm_set : { name = k, value = v }]
 }

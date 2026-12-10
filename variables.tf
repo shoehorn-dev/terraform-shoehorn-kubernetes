@@ -188,7 +188,7 @@ variable "credentials" {
       entra_client_secret, zitadel_service_user_pat,
       keycloak_client_secret, keycloak_admin_client_secret,
       github_app_private_key, github_forge_private_key,
-      smtp_password, argocd_token, upcloud_token
+      smtp_password, upcloud_token
 
     Note: session_encryption_key and auth_encryption_key must be base64 of 32
     raw bytes (use `random_bytes { length = 32 }.base64`, not random_password).
@@ -340,13 +340,13 @@ variable "argocd_namespace" {
 }
 
 variable "argocd_server_url" {
-  description = "Public ArgoCD server URL. Required to enable Sync/Refresh buttons in the Shoehorn UI."
+  description = "Public ArgoCD server URL. Optional. Only adds an \"open in Argo CD\" link in the Shoehorn UI."
   type        = string
   default     = ""
 }
 
 variable "argocd_token" {
-  description = "ArgoCD API token used by the agent for sync/refresh commands. Generate with `argocd account generate-token --account shoehorn`. Empty disables Sync/Refresh; ArgoCD apps still display read-only."
+  description = "Deprecated and ignored. Shoehorn no longer runs Argo CD Sync or Refresh, so the agent needs no token. Kept so existing configurations still apply; it will be removed in a later major version."
   type        = string
   default     = ""
   sensitive   = true

@@ -390,7 +390,6 @@ kubectl create secret generic github-forge-credentials -n shoehorn \
 | Secret | When needed | Description |
 |---|---|---|
 | `smtp_password` | Email notifications | SMTP server password |
-| `argocd_token` | ArgoCD GitOps integration | ArgoCD API bearer token |
 | `upcloud_token` | UpCloud cloud resource discovery | UpCloud API token |
 
 Drop the keys above into the `credentials` map; the module wires the matching `*SecretRef` paths in the chart automatically.
