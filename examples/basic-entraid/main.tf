@@ -31,6 +31,10 @@ terraform {
       source  = "hashicorp/random"
       version = ">= 3.0.0"
     }
+    shoehorn = {
+      source  = "shoehorn-dev/shoehorn"
+      version = ">= 0.2.0"
+    }
   }
 }
 
@@ -42,6 +46,13 @@ provider "helm" {
   kubernetes = {
     config_path = var.kubeconfig_path
   }
+}
+
+# The module declares the agent resource, so Terraform wants this provider
+# configured even though no agent is deployed here. The key is never used.
+provider "shoehorn" {
+  host    = "https://${var.domain}"
+  api_key = "stub-not-used"
 }
 
 # =============================================================================
