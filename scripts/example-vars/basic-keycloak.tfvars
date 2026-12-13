@@ -1,0 +1,10 @@
+# Placeholder values for scripts/check-examples.sh. Nothing here is real.
+domain                       = "shoehorn.example.com"
+organization_name            = "Example"
+organization_slug            = "example"
+admin_email                  = "admin@example.com"
+keycloak_url                 = "https://keycloak.example.com"
+keycloak_realm               = "example"
+keycloak_client_id           = "shoehorn"
+keycloak_client_secret       = "placeholder"
+keycloak_admin_client_secret = "placeholder"
