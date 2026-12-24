@@ -133,6 +133,15 @@ locals {
     },
   )
 
+  # Addon settings (helm addons.*). Null keeps the chart default.
+  addons_block = { for k, v in {
+    enabled          = var.addons_enabled
+    privateHosts     = var.addons_private_hosts
+    maxMemoryMb      = var.addons_max_memory_mb
+    maxRouteSeconds  = var.addons_max_route_seconds
+    maxHttpPerMinute = var.addons_max_http_per_minute
+  } : k => v if v != null }
+
   auth_block = merge(
     { provider = var.auth_provider },
     var.auth_audience != "" ? { audience = var.auth_audience } : {},
@@ -147,7 +156,7 @@ locals {
   # ---------------------------------------------------------------------------
   # Top-level Helm values (rendered to YAML)
   # ---------------------------------------------------------------------------
-  shoehorn_values = yamlencode({
+  shoehorn_values = yamlencode(merge(length(local.addons_block) > 0 ? { addons = local.addons_block } : {}, {
     global = {
       domain       = var.domain
       storageClass = var.storage_class
@@ -160,7 +169,7 @@ locals {
     image = var.image_tag != null ? { tag = var.image_tag } : {}
 
     replicaCount = {
-      api     = var.replica_count
+      api     = coalesce(var.api_replica_count, var.replica_count)
       web     = var.replica_count
       worker  = var.replica_count
       crawler = var.replica_count
@@ -224,7 +233,7 @@ locals {
         logLevel = 2
       }
     }
-  })
+  }))
 }
 
 # =============================================================================

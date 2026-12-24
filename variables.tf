@@ -259,6 +259,61 @@ variable "replica_count" {
   default     = 2
 }
 
+variable "api_replica_count" {
+  description = "Replica count for the API only. Null follows replica_count. Set it to 1 if you use addons: a change to an addon reaches only the API pod that got the request."
+  type        = number
+  default     = null
+}
+
+# =============================================================================
+# Addons (need Shoehorn 0.8.0). Null leaves the setting to the chart.
+# =============================================================================
+
+variable "addons_enabled" {
+  description = "Whether addon code runs. Set it to false to run Shoehorn without addons; installed ones keep their data."
+  type        = bool
+  default     = null
+}
+
+variable "addons_private_hosts" {
+  description = "Hosts on your private network that addons may call, such as a self-hosted GitLab or Jira. Host names, or *.example.com for every subdomain."
+  type        = list(string)
+  default     = null
+}
+
+variable "addons_max_memory_mb" {
+  description = "Most memory one addon run may use, in MB (32 to 512)"
+  type        = number
+  default     = null
+
+  validation {
+    condition     = var.addons_max_memory_mb == null ? true : var.addons_max_memory_mb >= 32 && var.addons_max_memory_mb <= 512
+    error_message = "addons_max_memory_mb must be from 32 to 512"
+  }
+}
+
+variable "addons_max_route_seconds" {
+  description = "Longest an addon route or webhook call may take, in seconds (1 to 30)"
+  type        = number
+  default     = null
+
+  validation {
+    condition     = var.addons_max_route_seconds == null ? true : var.addons_max_route_seconds >= 1 && var.addons_max_route_seconds <= 30
+    error_message = "addons_max_route_seconds must be from 1 to 30"
+  }
+}
+
+variable "addons_max_http_per_minute" {
+  description = "Most HTTP requests one addon may make a minute (1 to 3000)"
+  type        = number
+  default     = null
+
+  validation {
+    condition     = var.addons_max_http_per_minute == null ? true : var.addons_max_http_per_minute >= 1 && var.addons_max_http_per_minute <= 3000
+    error_message = "addons_max_http_per_minute must be from 1 to 3000"
+  }
+}
+
 # =============================================================================
 # Bootstrap API Key (for single-apply agent deployment)
 # =============================================================================
