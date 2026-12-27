@@ -282,7 +282,7 @@ variable "addons_private_hosts" {
 }
 
 variable "addons_max_memory_mb" {
-  description = "Most memory one addon run may use, in MB (32 to 512)"
+  description = "Most memory one addon run may use, in MB (32 to 512). Addon runs share 45% of the API pod's memory limit, so raise that limit when you raise this."
   type        = number
   default     = null
 
