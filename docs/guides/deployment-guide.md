@@ -547,9 +547,10 @@ If you're shipping Shoehorn as part of a managed offering, this is the shape to 
 | `ingress_tls_secret_name` | string | `""` | TLS Secret for `domain`, with `ingress_type = "ingress"` |
 | `health_check_enabled` | bool | `true` | Wait for the API's `/api/v1/version` after the install. Set `false` to destroy an install whose site is unreachable |
 | `replica_count` | number | `2` | Replicas per service |
-| `api_replica_count` | number | `null` | Replicas for the API only. Set `1` if you use addons: a change to an addon reaches only the API pod that got the request |
+| `api_replica_count` | number | `null` | Replicas for the API only. `null` follows `replica_count` |
 | `addons_enabled` | bool | `null` | Whether addon code runs. `false` runs Shoehorn without addons. The `addons_` variables need Shoehorn 0.8.0 |
 | `addons_private_hosts` | list(string) | `null` | Hosts on your private network that addons may call, e.g. `["gitlab.corp.example"]` |
+| `addons_https_proxy` | string | `null` | Proxy for addons' HTTP calls, e.g. `http://proxy.example.com:3128`. Put a URL with a password in `credentials` as `addons_https_proxy` instead. The proxy has to refuse private and cloud metadata addresses |
 | `addons_max_memory_mb` | number | `null` | Most memory one addon run may use, 32 to 512 MB. Addon runs share 45% of the API pod's memory limit, so raise that limit when you raise this |
 | `addons_max_route_seconds` | number | `null` | Longest an addon route or webhook call may take, 1 to 30 seconds |
 | `addons_max_http_per_minute` | number | `null` | Most HTTP requests one addon may make a minute, 1 to 3000 |

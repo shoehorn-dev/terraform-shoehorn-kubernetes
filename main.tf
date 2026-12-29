@@ -135,11 +135,13 @@ locals {
 
   # Addon settings (helm addons.*). Null keeps the chart default.
   addons_block = { for k, v in {
-    enabled          = var.addons_enabled
-    privateHosts     = var.addons_private_hosts
-    maxMemoryMb      = var.addons_max_memory_mb
-    maxRouteSeconds  = var.addons_max_route_seconds
-    maxHttpPerMinute = var.addons_max_http_per_minute
+    enabled             = var.addons_enabled
+    privateHosts        = var.addons_private_hosts
+    httpsProxy          = var.addons_https_proxy
+    httpsProxySecretRef = contains(local.cred_keys, "addons_https_proxy") ? { key = "addons_https_proxy" } : null
+    maxMemoryMb         = var.addons_max_memory_mb
+    maxRouteSeconds     = var.addons_max_route_seconds
+    maxHttpPerMinute    = var.addons_max_http_per_minute
   } : k => v if v != null }
 
   auth_block = merge(

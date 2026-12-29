@@ -41,6 +41,7 @@ run "addon_settings_reach_the_chart" {
   variables {
     addons_enabled             = false
     addons_private_hosts       = ["gitlab.corp.example", "*.tools.corp.example"]
+    addons_https_proxy         = "http://proxy.corp.example:3128"
     addons_max_memory_mb       = 256
     addons_max_route_seconds   = 10
     addons_max_http_per_minute = 1000
@@ -51,6 +52,7 @@ run "addon_settings_reach_the_chart" {
     condition = nonsensitive(yamldecode(helm_release.shoehorn.values[0]).addons) == {
       enabled          = false
       privateHosts     = ["gitlab.corp.example", "*.tools.corp.example"]
+      httpsProxy       = "http://proxy.corp.example:3128"
       maxMemoryMb      = 256
       maxRouteSeconds  = 10
       maxHttpPerMinute = 1000
@@ -65,6 +67,38 @@ run "addon_settings_reach_the_chart" {
     ])
     error_message = "api_replica_count changes the API only"
   }
+}
+
+run "addon_proxy_with_a_password_comes_from_the_credentials" {
+  command = plan
+
+  variables {
+    credentials = {
+      postgres_password      = "test"
+      db_password            = "test"
+      jwt_secret             = "test"
+      auth_encryption_key    = "dGVzdHRlc3R0ZXN0dGVzdHRlc3R0ZXN0dGVzdHRlc3Q="
+      session_encryption_key = "dGVzdHRlc3R0ZXN0dGVzdHRlc3R0ZXN0dGVzdHRlc3Q="
+      addons_https_proxy     = "http://user:pass@proxy.corp.example:3128"
+    }
+  }
+
+  assert {
+    condition = nonsensitive(yamldecode(helm_release.shoehorn.values[0]).addons) == {
+      httpsProxySecretRef = { key = "addons_https_proxy" }
+    }
+    error_message = "the chart must read the proxy from the credentials Secret"
+  }
+}
+
+run "addon_proxy_with_a_password_is_refused_as_a_plain_value" {
+  command = plan
+
+  variables {
+    addons_https_proxy = "http://user:pass@proxy.corp.example:3128"
+  }
+
+  expect_failures = [var.addons_https_proxy]
 }
 
 run "addon_limits_outside_the_range_are_refused" {

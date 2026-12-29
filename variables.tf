@@ -188,7 +188,7 @@ variable "credentials" {
       entra_client_secret, zitadel_service_user_pat,
       keycloak_client_secret, keycloak_admin_client_secret,
       github_app_private_key, github_forge_private_key,
-      smtp_password, upcloud_token
+      smtp_password, upcloud_token, addons_https_proxy
 
     Note: session_encryption_key and auth_encryption_key must be base64 of 32
     raw bytes (use `random_bytes { length = 32 }.base64`, not random_password).
@@ -260,7 +260,7 @@ variable "replica_count" {
 }
 
 variable "api_replica_count" {
-  description = "Replica count for the API only. Null follows replica_count. Set it to 1 if you use addons: a change to an addon reaches only the API pod that got the request."
+  description = "Replica count for the API only. Null follows replica_count."
   type        = number
   default     = null
 }
@@ -279,6 +279,18 @@ variable "addons_private_hosts" {
   description = "Hosts on your private network that addons may call, such as a self-hosted GitLab or Jira. Host names, or *.example.com for every subdomain."
   type        = list(string)
   default     = null
+}
+
+variable "addons_https_proxy" {
+  description = "Proxy for addons' HTTP calls, such as http://proxy.example.com:3128, for a cluster that reaches the internet only through one. Calls to addons_private_hosts don't use it. Put a URL with a password in credentials as addons_https_proxy instead. The proxy has to refuse private and cloud metadata addresses."
+  type        = string
+  default     = null
+  sensitive   = true # a refused value would print its password
+
+  validation {
+    condition     = var.addons_https_proxy == null ? true : can(regex("^(https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?/?)?$", var.addons_https_proxy))
+    error_message = "addons_https_proxy must be an http or https URL with a host and an optional port. Put a URL with a password in credentials as addons_https_proxy"
+  }
 }
 
 variable "addons_max_memory_mb" {
