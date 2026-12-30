@@ -547,7 +547,7 @@ If you're shipping Shoehorn as part of a managed offering, this is the shape to 
 | `ingress_tls_secret_name` | string | `""` | TLS Secret for `domain`, with `ingress_type = "ingress"` |
 | `health_check_enabled` | bool | `true` | Wait for the API's `/api/v1/version` after the install. Set `false` to destroy an install whose site is unreachable |
 | `replica_count` | number | `2` | Replicas per service |
-| `api_replica_count` | number | `null` | Replicas for the API only. `null` follows `replica_count` |
+| `api_replica_count` | number | `null` | Replicas for the API only. `null` follows `replica_count`. Before Shoehorn 0.8.0, set it to 1 if you use addons |
 | `addons_enabled` | bool | `null` | Whether addon code runs. `false` runs Shoehorn without addons. The `addons_` variables need Shoehorn 0.8.0 |
 | `addons_private_hosts` | list(string) | `null` | Hosts on your private network that addons may call, e.g. `["gitlab.corp.example"]` |
 | `addons_https_proxy` | string | `null` | Proxy for addons' HTTP calls, e.g. `http://proxy.example.com:3128`. Put a URL with a password in `credentials` as `addons_https_proxy` instead. The proxy has to refuse private and cloud metadata addresses |

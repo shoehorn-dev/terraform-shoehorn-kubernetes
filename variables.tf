@@ -260,7 +260,7 @@ variable "replica_count" {
 }
 
 variable "api_replica_count" {
-  description = "Replica count for the API only. Null follows replica_count."
+  description = "Replica count for the API only. Null follows replica_count. Before Shoehorn 0.8.0, set it to 1 if you use addons."
   type        = number
   default     = null
 }
