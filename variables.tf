@@ -188,7 +188,7 @@ variable "credentials" {
       entra_client_secret, zitadel_service_user_pat,
       keycloak_client_secret, keycloak_admin_client_secret,
       github_app_private_key, github_forge_private_key,
-      smtp_password, upcloud_token
+      smtp_password, upcloud_token, addons_https_proxy
 
     Note: session_encryption_key and auth_encryption_key must be base64 of 32
     raw bytes (use `random_bytes { length = 32 }.base64`, not random_password).
@@ -257,6 +257,73 @@ variable "replica_count" {
   description = "Replica count for application services"
   type        = number
   default     = 2
+}
+
+variable "api_replica_count" {
+  description = "Replica count for the API only. Null follows replica_count. Before Shoehorn 0.8.0, set it to 1 if you use addons."
+  type        = number
+  default     = null
+}
+
+# =============================================================================
+# Addons (need Shoehorn 0.8.0). Null leaves the setting to the chart.
+# =============================================================================
+
+variable "addons_enabled" {
+  description = "Whether addon code runs. Set it to false to run Shoehorn without addons; installed ones keep their data."
+  type        = bool
+  default     = null
+}
+
+variable "addons_private_hosts" {
+  description = "Hosts on your private network that addons may call, such as a self-hosted GitLab or Jira. Host names, or *.example.com for every subdomain."
+  type        = list(string)
+  default     = null
+}
+
+variable "addons_https_proxy" {
+  description = "Proxy for addons' HTTP calls, such as http://proxy.example.com:3128, for a cluster that reaches the internet only through one. Calls to addons_private_hosts don't use it. Put a URL with a password in credentials as addons_https_proxy instead. The proxy has to refuse private and cloud metadata addresses."
+  type        = string
+  default     = null
+  sensitive   = true # a refused value would print its password
+
+  validation {
+    condition     = var.addons_https_proxy == null ? true : can(regex("^(https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?/?)?$", var.addons_https_proxy))
+    error_message = "addons_https_proxy must be an http or https URL with a host and an optional port. Put a URL with a password in credentials as addons_https_proxy"
+  }
+}
+
+variable "addons_max_memory_mb" {
+  description = "Most memory one addon run may use, in MB (32 to 512). Addon runs share 45% of the API pod's memory limit, so raise that limit when you raise this."
+  type        = number
+  default     = null
+
+  validation {
+    condition     = var.addons_max_memory_mb == null ? true : var.addons_max_memory_mb >= 32 && var.addons_max_memory_mb <= 512
+    error_message = "addons_max_memory_mb must be from 32 to 512"
+  }
+}
+
+variable "addons_max_route_seconds" {
+  description = "Longest an addon route or webhook call may take, in seconds (1 to 30)"
+  type        = number
+  default     = null
+
+  validation {
+    condition     = var.addons_max_route_seconds == null ? true : var.addons_max_route_seconds >= 1 && var.addons_max_route_seconds <= 30
+    error_message = "addons_max_route_seconds must be from 1 to 30"
+  }
+}
+
+variable "addons_max_http_per_minute" {
+  description = "Most HTTP requests one addon may make a minute (1 to 3000)"
+  type        = number
+  default     = null
+
+  validation {
+    condition     = var.addons_max_http_per_minute == null ? true : var.addons_max_http_per_minute >= 1 && var.addons_max_http_per_minute <= 3000
+    error_message = "addons_max_http_per_minute must be from 1 to 3000"
+  }
 }
 
 # =============================================================================

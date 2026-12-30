@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `api_replica_count` for the API's replicas alone. Without it the API follows `replica_count`, as before.
+- `addons_enabled`, `addons_private_hosts`, `addons_https_proxy`, `addons_max_memory_mb`, `addons_max_route_seconds` and `addons_max_http_per_minute`. They need Shoehorn 0.8.0.
+
 ## [0.3.0] - 2026-12-16
 
 ### Added
