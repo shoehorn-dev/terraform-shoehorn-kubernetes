@@ -552,7 +552,7 @@ If you're shipping Shoehorn as part of a managed offering, this is the shape to 
 | `addons_private_hosts` | list(string) | `null` | Hosts on your private network that addons may call, e.g. `["gitlab.corp.example"]` |
 | `addons_https_proxy` | string | `null` | Proxy for addons' HTTP calls, e.g. `http://proxy.example.com:3128`. Put a URL with a password in `credentials` as `addons_https_proxy` instead. The proxy has to refuse private and cloud metadata addresses |
 | `addons_max_memory_mb` | number | `null` | Most memory one addon run may use, 32 to 512 MB. Addon runs share 45% of the API pod's memory limit, so raise that limit when you raise this |
-| `addons_max_route_seconds` | number | `null` | Longest an addon route or webhook call may take, 1 to 30 seconds |
+| `addons_max_route_seconds` | number | `null` | Longest an addon route call, webhook call or read may take, 1 to 30 seconds |
 | `addons_max_http_per_minute` | number | `null` | Most HTTP requests one addon may make a minute, 1 to 3000 |
 | `image_tag` | string | `null` | Pin image version |
 | `chart_path` | string | `""` | Local chart path (for development) |
