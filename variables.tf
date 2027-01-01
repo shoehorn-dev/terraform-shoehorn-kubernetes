@@ -305,7 +305,7 @@ variable "addons_max_memory_mb" {
 }
 
 variable "addons_max_route_seconds" {
-  description = "Longest an addon route or webhook call may take, in seconds (1 to 30)"
+  description = "Longest an addon route call, webhook call or read may take, in seconds (1 to 30)"
   type        = number
   default     = null
 
